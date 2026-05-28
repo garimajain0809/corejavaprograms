@@ -1,0 +1,9 @@
+
+
+SOLID principles are a set of guidelines in software development
+that help make code easy to read, test, and maintain.
+By following SOLID, developers can add new features or make changes
+quickly and safely, without breaking existing code.
+The main goal is to keep code loosely coupled, so different parts of the program
+depend less on each other and can be changed independently.
+This leads to more flexible, reliable, and scalable software.

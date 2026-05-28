@@ -1,0 +1,139 @@
+3.YAGNI — You Aren’t Gonna Need It
+👉 Don’t build features unless they are actually required
+
+❌ Bad Example
+You are building booking system, but you add:
+Coupon engine
+Recommendation system
+Multi-language support
+
+👉 Even when not required ❌
+✅ Good Example
+👉 Only implement:
+Booking
+Payment
+Confirmation
+
+
+2. ✂️ KISS — Keep It Simple, Stupid
+👉 Don’t overcomplicate things
+
+❌ Bad Example (Over-engineered)
+if(user != null) {
+    if(user.isActive()) {
+        if(user.getRole().equals("USER")) {
+            // allow booking
+        }
+    }
+}
+
+Instead of writing manual validation and error handling logic,
+I use Spring Boot features like @Valid for validation and
+@RestControllerAdvice for centralized exception handling.
+This keeps my controller simple, readable, and maintainable,
+which aligns with the KISS principle.
+
+
+❌ Complex / Bad Approach (Violates KISS)
+@RestController
+class UserController {
+
+    @PostMapping("/users")
+    public ResponseEntity<?> createUser(@RequestBody User user) {
+
+        if (user.getName() == null || user.getName().isEmpty()) {
+            return ResponseEntity.badRequest().body("Name is required");
+        }
+
+        if (user.getEmail() == null || !user.getEmail().contains("@")) {
+            return ResponseEntity.badRequest().body("Invalid email");
+        }
+
+        try {
+            userRepository.save(user);
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body("Something went wrong");
+        }
+
+        return ResponseEntity.ok(user);
+    }
+}
+❌ Problems:
+Manual validation ❌
+Repeated error handling ❌
+Cluttered controller ❌
+Hard to maintain ❌
+✅ Simple / Clean Approach (KISS with Spring Boot)
+1. Use Validation Annotations
+class User {
+
+    @NotBlank
+    private String name;
+
+    @Email
+    private String email;
+}
+2. Controller becomes clean
+@RestController
+class UserController {
+
+    @PostMapping("/users")
+    public User createUser(@Valid @RequestBody User user) {
+        return userRepository.save(user);
+    }
+}
+
+👉 No manual validation
+👉 No try-catch clutter
+
+
+✅ Good Example (Simple & readable)
+if (isValidUser(user)) {
+    // allow booking
+}
+private boolean isValidUser(User user) {
+    return user != null && user.isActive() && "USER".equals(user.getRole());
+}
+
+
+1. DRY- Don’t Repeat Yourself
+
+❌ Bad Example (Duplicate logic in services)
+class BookingService {
+    public double calculatePrice(int seats) {
+        return seats * 200;
+    }
+}
+
+class PaymentService {
+    public double calculatePrice(int seats) {
+        return seats * 200;
+    }
+}
+
+    👉 Same logic repeated ❌
+
+@Service
+class PriceCalculator {
+    public double calculatePrice(int seats) {
+        return seats  * 200;
+    }
+}
+👉 Inject wherever needed:
+
+@Autowired
+PriceCalculator priceCalculator;
+
+“In Spring Boot, I follow DRY by extracting common logic into reusable
+services or utility components and injecting them wherever needed.”
+
+
+
+You can say:
+I follow clean coding principles like:
+DRY → avoid duplication using reusable Spring beans
+KISS → keep logic simple using Spring Boot features
+YAGNI → build only what is required, avoid over-engineering
+
+
+
